@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a3bd1">
+<title>Lernkompass Reflexion</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernkompass">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, ermutigend, wie eine gute Tutorin – kurze Sätze, keine Belehrung
+   IDEA: ein Lernheft mit Textmarker; jede Station ist eine Seite, Notizen in Handschrift
+   PICTURE: die aktive Karte selbst; die vier Strategien als wischbarer Kartenstapel
+   COLOUR/TYPE: Weiß, Tinte-Blau #2a3bd1, Textmarker-Gelb; Figtree + Caveat für Randnotizen
+   LAYOUT: eine Spalte bis 560px, Fortschritt oben, Hauptaktion unten in Daumennähe */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1120);--card:light-dark(#f3f4fb,#181c31);--ink:light-dark(#14161f,#eceefa);--mute:light-dark(#575c72,#a6abc6);--pen:light-dark(#2a3bd1,#8f9bff);--penInk:light-dark(#ffffff,#0e1120);--hl:light-dark(#ffe14d,#5e4f0c);--line:light-dark(#dde0ee,#2c3252)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0 0 .4em;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(32px,8vw,44px)}h2{font-size:clamp(26px,6.4vw,34px)}
+p{margin:0 0 1em}
+.hand{font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;color:var(--pen);font-size:24px;line-height:1.1;margin:0 0 .3em}
+mark{background:linear-gradient(transparent 50%,var(--hl) 50%);color:inherit;padding:0 .1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:18px max(18px,4vw) 120px}
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 26px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:3}
+.bar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pen);border-radius:9px;transition:width .4s ease}
+.prog span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lead{color:var(--mute);font-size:17px}
+.sub{color:var(--mute)}
+label.q{display:block;font-weight:700;margin:22px 0 8px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 16px;outline:none;transition:border-color .2s}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+textarea:focus,input:focus{border-color:var(--pen)}
+::placeholder{color:var(--mute);opacity:.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;border:0;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--pen);color:var(--penInk);text-decoration:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.sec{background:var(--card);color:var(--ink)}
+.btn.wide{width:100%}
+.ghost{min-width:44px;min-height:44px;border:0;background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:20px;cursor:pointer}
+button:focus-visible,.chip:focus-visible,summary:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px max(18px,4vw) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:4}
+.dock .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.dock .btn{flex:1}
+.note{background:var(--card);border-radius:16px;padding:16px 18px;margin:16px 0}
+.quote{border-left:4px solid var(--hl);padding:4px 0 4px 16px;margin:12px 0 20px;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--c,var(--pen));border-color:var(--c,var(--pen));color:#fff}
+.small{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<style>
+.deck{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -2px;scrollbar-width:none;scroll-behavior:smooth}
+.deck::-webkit-scrollbar{display:none}
+.scard{flex:0 0 88%;scroll-snap-align:center;background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.scard .top{background:var(--c);color:#fff;padding:20px 20px 18px}
+.scard .top small{font-weight:700;opacity:.85;font-size:14px}
+.scard .top h3{font-size:28px;margin:4px 0 2px;line-height:1.1}
+.scard .top p{margin:0;opacity:.95}
+.scard .body{padding:18px 20px 20px}
+.scard .hand{color:var(--c);font-size:25px;margin-bottom:10px}
+.scard ul{margin:0;padding-left:1.1em}.scard li{margin:.3em 0}
+.deckNav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.dots{display:flex;gap:8px}
+.dots button{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.dots button[aria-current=true]{background:var(--pen);width:28px;border-radius:9px}
+.hero{display:grid;place-items:center;margin:8px 0 22px}
+.hero svg{width:min(240px,62vw);height:auto}
+.sess{background:var(--card);border-radius:16px;margin:10px 0}
+.sess summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;min-height:56px}
+.sess summary::-webkit-details-marker{display:none}
+.sess summary b{flex:1;overflow-wrap:anywhere}
+.sess .det{padding:0 16px 16px;font-size:15px}
+.sess .det p{margin:.2em 0 .8em;white-space:pre-wrap;overflow-wrap:anywhere}
+.sess .det h4{margin:0;font-size:13px;color:var(--mute);font-weight:700}
+.badge{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--line)}
+.badge.g{background:#1f9d6b;color:#fff}.badge.m{background:var(--hl);color:inherit}.badge.n{background:#e2553b;color:#fff}
+.live{background:var(--pen);color:var(--penInk);border-radius:20px;padding:20px;margin:6px 0 18px}
+.live .hand{color:inherit;opacity:.9}
+.live .btn{background:var(--penInk);color:var(--pen);margin-top:8px}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.rate button{min-height:72px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rate button span{font-size:24px;line-height:1}
+.rate button[aria-pressed=true]{border-color:var(--pen);background:var(--card);box-shadow:inset 0 0 0 1px var(--pen)}
+.danger{color:#e2553b}
+.foot{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.foot .row{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+
+<main class="wrap" id="app"><p class="hand">Lernkompass</p><h1>Kurz innehalten, bevor du lernst.</h1></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY = 'lernkompass-v1';
+let S = { habit: '', sessions: [], draft: null };
+let canStore = true;
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) { canStore = false; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canStore = false; } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = t => new Date(t).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+const STR = [
+  { id: 'elab', name: 'Elaboration', c: '#2a3bd1', tag: 'Neues mit Bekanntem verknüpfen',
+    q: 'Was weiß ich schon darüber?',
+    ex: ['Den Stoff in eigenen Worten erklären, z. B. laut oder für eine fiktive Person', 'Eigene Beispiele oder Alltagsbezüge finden', 'Sich selbst fragen: Warum ist das so? Wie passt das zu dem, was ich kenne?'] },
+  { id: 'org', name: 'Organisation', c: '#d94a2f', tag: 'Den Stoff strukturieren',
+    q: 'Wie hängt das alles zusammen?',
+    ex: ['Mindmap oder Concept-Map zeichnen', 'Tabellen und Übersichten zum Vergleichen anlegen', 'Kernbegriffe herausziehen und eine Gliederung bauen'] },
+  { id: 'mon', name: 'Monitoring', c: '#7a3fc4', tag: 'Das eigene Verstehen überwachen',
+    q: 'Verstehe ich das wirklich?',
+    ex: ['Sich selbst abfragen, ohne ins Material zu schauen', 'Zwischenstopps einlegen: Was war der Kern dieses Abschnitts?', 'Markieren, wo man hängt oder unsicher ist'] },
+  { id: 'reg', name: 'Regulation', c: '#b5740b', tag: 'Nachsteuern, wenn es hakt',
+    q: 'Was mache ich jetzt anders?',
+    ex: ['Schwierige Stellen langsamer oder noch einmal lesen', 'Die Strategie wechseln, z. B. zeichnen statt lesen', 'Hilfe holen: Mitstudierende, Erklärvideo, Sprechstunde', 'Tempo oder Lernplan anpassen'] }
+];
+const sById = id => STR.find(s => s.id === id);
+
+const FLOW = ['s1', 's2', 's3', 's4', 's5', 'learn', 's7'];
+let view = 'home';
+let wipeAsk = false;
+const app = document.getElementById('app');
+const active = () => S.sessions.find(x => x.status === 'learning');
+const obj = () => view === 's7' ? active() : S.draft;
+
+const toast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+
+const prog = () => {
+  const i = FLOW.indexOf(view);
+  const back = (i === 0 || view === 'learn' || view === 's7') ? 'home' : 'back';
+  return `<div class="prog"><button class="ghost" data-act="${back}" aria-label="Zurück">←</button><div class="bar"><i style="width:${(i + 1) / FLOW.length * 100}%"></i></div><span>Schritt ${i + 1} von 7</span></div>`;
+};
+const dock = (inner) => `<div class="dock"><div class="in">${inner}</div></div>`;
+const chips = (key, sel, src) => `<div class="chips">${STR.map(s => `<button class="chip" style="--c:${s.c}" data-act="toggle" data-key="${key}" data-v="${s.id}" aria-pressed="${(sel || []).includes(s.id)}">${s.name}</button>`).join('')}</div>`;
+const tagList = ids => (ids && ids.length) ? ids.map(id => esc(sById(id)?.name)).join(', ') : '–';
+const rateLbl = { g: ['Ja, gut', '😊'], m: ['Teilweise', '😐'], n: ['Eher nicht', '😕'] };
+
+const heroSvg = `<svg viewBox="0 0 240 170" aria-hidden="true">
+  <ellipse cx="120" cy="160" rx="92" ry="8" fill="var(--line)"/>
+  <g transform="rotate(-6 120 90)"><rect x="44" y="24" width="150" height="122" rx="10" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+  <rect x="44" y="24" width="18" height="122" rx="6" fill="var(--pen)"/>
+  ${[0, 1, 2, 3, 4].map(i => `<line x1="76" x2="${176 - (i % 2) * 26}" y1="${52 + i * 19}" y2="${52 + i * 19}" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>`).join('')}
+  <rect x="74" y="66" width="78" height="10" rx="3" fill="var(--hl)" opacity=".9"/>
+  <path d="M80 109 l8 8 l16 -18" fill="none" stroke="var(--pen)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="rotate(38 190 70)"><rect x="180" y="20" width="16" height="92" rx="4" fill="#d94a2f"/><rect x="180" y="20" width="16" height="16" rx="4" fill="var(--hl)"/><path d="M180 112 l8 16 l8 -16z" fill="var(--ink)"/></g>
+</svg>`;
+
+const V = {
+  home() {
+    const a = active();
+    const done = S.sessions.filter(x => x.status === 'done').slice().reverse();
+    let top = `<p class="hand">Lernkompass</p><h1>Kurz innehalten, bevor du lernst.</h1><p class="lead">Ein paar Minuten planen, dann lernen, am Ende kurz zurückblicken. Alles bleibt auf diesem Gerät.</p><div class="hero">${heroSvg}</div>`;
+    if (!canStore) top += `<div class="note small">Speichern ist in diesem Browser gerade nicht möglich. Die App funktioniert, merkt sich aber nichts über das Schließen hinaus.</div>`;
+    let main;
+    if (a) main = `<div class="live"><p class="hand">Du lernst gerade</p><h2>${esc(a.topic || 'Lernsession')}</h2><p>Ziel: ${esc(a.goal)}</p><p class="small" style="color:inherit;opacity:.8">Geplant am ${fmt(a.created)}</p><button class="btn wide" data-act="to" data-v="s7">Fertig? Zum Rückblick</button></div>`;
+    else if (S.draft) main = `<div class="note"><b>Angefangene Planung</b><p class="small">Du warst bei Schritt ${FLOW.indexOf(S.draft.step) + 1}.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="resume">Fortsetzen</button><button class="btn sec" data-act="start">Neu beginnen</button></div></div>`;
+    else main = `<button class="btn wide" data-act="start">Neue Lernsession planen</button>`;
+    const hist = done.length ? `<h2 style="margin-top:34px;font-size:24px">Bisherige Sessions</h2>${done.map(s => `<details class="sess"><summary><b>${esc(s.topic || 'Lernsession')}</b><span class="badge ${s.rating}">${esc(rateLbl[s.rating]?.[0] || '')}</span></summary><div class="det">
+      <p class="small">${fmt(s.created)}</p>
+      <h4>Ziel</h4><p>${esc(s.goal)}</p>
+      <h4>Geplante Strategien</h4><p>${tagList(s.strategies)}</p>
+      ${s.notes ? `<h4>Notizen vorher</h4><p>${esc(s.notes)}</p>` : ''}
+      <h4>Wie war's?</h4><p>${esc(s.reflection || '–')}</p>
+      <h4>Hat am meisten geholfen</h4><p>${tagList(s.helped)}</p>
+      ${s.takeaway ? `<h4>Nächstes Mal</h4><p>${esc(s.takeaway)}</p>` : ''}</div></details>`).join('')}` : '';
+    const habit = S.habit ? `<div class="note"><p class="small" style="margin:0 0 4px">So lernst du laut deiner letzten Angabe:</p><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(S.habit)}</div></div>` : '';
+    const foot = (S.sessions.length || S.habit) ? `<div class="foot"><p class="small">Deine Daten</p><div class="row"><button class="btn sec" data-act="copy">Als JSON kopieren</button>${wipeAsk ? `<button class="btn sec danger" data-act="wipeYes">Wirklich alles löschen</button><button class="btn sec" data-act="wipeNo">Abbrechen</button>` : `<button class="btn sec danger" data-act="wipe">Alles löschen</button>`}</div></div>` : '';
+    return top + main + habit + hist + foot;
+  },
+  s1() {
+    const d = S.draft;
+    return prog() + `<p class="hand">Bevor es losgeht</p><h2>Wie lernst du normalerweise?</h2>
+      <p class="sub">Denk an die letzte Prüfung oder Hausarbeit. Was machst du ganz konkret, wenn du dich zum Lernen hinsetzt?</p>
+      <textarea data-f="habit" aria-label="Wie du normalerweise lernst" placeholder="z. B. Ich lese die Folien zweimal durch und markiere wichtige Stellen …">${esc(d.habit)}</textarea>
+      ${S.habit && d.habit === S.habit ? `<p class="small">Vom letzten Mal übernommen. Passe es gern an.</p>` : ''}`
+      + dock(`<button class="btn" data-act="next" data-need="habit">Weiter</button>`);
+  },
+  s2() {
+    const d = S.draft;
+    return prog() + `<p class="hand">Dein Plan</p><h2>Was ist dein Ziel für diese Session?</h2>
+      <label class="q" for="tp">Worum geht's?</label>
+      <input type="text" id="tp" data-f="topic" value="${esc(d.topic)}" placeholder="z. B. Statistik, Kapitel 4" autocomplete="off">
+      <label class="q" for="gl">Was willst du am Ende können oder wissen?</label>
+      <textarea id="gl" data-f="goal" placeholder="z. B. Ich kann erklären, wann man einen t-Test verwendet, und eine Beispielaufgabe lösen.">${esc(d.goal)}</textarea>
+      <p class="small">Tipp: So formulieren, dass du nachher klar sagen kannst, ob du es erreicht hast.</p>`
+      + dock(`<button class="btn" data-act="next" data-need="goal">Weiter</button>`);
+  },
+  s3() {
+    return prog() + `<p class="hand">Werkzeugkasten</p><h2>Vier Strategien, die beim Lernen helfen</h2><p class="sub">Wische durch die Karten.</p>
+      <div class="deck" id="deck" tabindex="0" aria-label="Lernstrategien">${STR.map((s, i) => `<article class="scard" style="--c:${s.c}">
+        <div class="top"><small>${i + 1} von 4</small><h3>${s.name}</h3><p>${s.tag}</p></div>
+        <div class="body"><p class="hand">„${s.q}“</p><ul>${s.ex.map(e => `<li>${e}</li>`).join('')}</ul></div></article>`).join('')}</div>
+      <div class="deckNav"><button class="ghost" data-act="card" data-v="-1" aria-label="Vorherige Karte">‹</button><div class="dots">${STR.map((s, i) => `<button data-act="dot" data-v="${i}" aria-label="${s.name}" aria-current="${i === 0}"></button>`).join('')}</div><button class="ghost" data-act="card" data-v="1" aria-label="Nächste Karte">›</button></div>`
+      + dock(`<button class="btn" data-act="next">Weiter</button>`);
+  },
+  s4() {
+    const d = S.draft;
+    return prog() + `<p class="hand">Erinnerst du dich?</p><h2>So hast du dein Lernen beschrieben</h2>
+      <div class="quote">${esc(d.habit)}</div>
+      <p><b>Welche der vier Strategien stecken da schon drin?</b></p>
+      ${chips('uses', d.uses)}
+      <p class="small">Mehrfachauswahl möglich, und keine ist auch eine ehrliche Antwort.</p>`
+      + dock(`<button class="btn" data-act="next">Weiter</button>`);
+  },
+  s5() {
+    const d = S.draft;
+    return prog() + `<p class="hand">Kurz nachdenken</p><h2>Passt deine Art zu lernen zu deinem Ziel?</h2>
+      <div class="note"><p class="small" style="margin:0 0 4px">Dein Ziel</p><b>${esc(d.goal)}</b></div>
+      <p class="sub">Was an deiner bisherigen Art hilft dir bei diesem Ziel? Was könntest du ergänzen?</p>
+      <p><b>Diesmal probiere ich bewusst:</b></p>
+      ${chips('strategies', d.strategies)}
+      <label class="q" for="nt">Notizen <span class="small">(optional)</span></label>
+      <textarea id="nt" data-f="notes" placeholder="z. B. Wenn ich bei einem Absatz hänge, dann erkläre ich ihn mir laut in eigenen Worten.">${esc(d.notes)}</textarea>
+      <p class="small">Wenn-dann-Pläne („Wenn X passiert, dann mache ich Y“) helfen nachweislich, Vorsätze auch umzusetzen.</p>`
+      + dock(`<button class="btn" data-act="plan">Plan speichern und lernen</button>`);
+  },
+  learn() {
+    const a = active();
+    return prog() + `<p class="hand">Los geht's</p><h2>Viel Erfolg beim Lernen!</h2>
+      <p class="sub">Du kannst die App jetzt schließen. Dein Plan ist gespeichert. Komm zurück, wenn du fertig bist.</p>
+      <div class="note"><p class="small" style="margin:0">Spickzettel</p><h3 style="margin:.2em 0 .4em">${esc(a.topic || 'Lernsession')}</h3><p style="margin:0 0 .6em">${esc(a.goal)}</p>
+      <div class="chips">${(a.strategies || []).map(id => `<span class="chip" style="--c:${sById(id).c}" aria-pressed="true">${sById(id).name}</span>`).join('') || '<span class="small">Keine Strategie gewählt</span>'}</div>
+      ${a.notes ? `<p class="hand" style="font-size:22px;white-space:pre-wrap;margin:.4em 0 0">${esc(a.notes)}</p>` : ''}</div>`
+      + dock(`<button class="btn sec" data-act="home">Übersicht</button><button class="btn" data-act="to" data-v="s7">Ich bin fertig</button>`);
+  },
+  s7() {
+    const a = active();
+    return prog() + `<p class="hand">Rückblick</p><h2>Hat's geklappt?</h2>
+      <div class="note"><p class="small" style="margin:0 0 4px">Dein Ziel war</p><b>${esc(a.goal)}</b><p class="small" style="margin:.6em 0 0">Geplant: ${tagList(a.strategies)}</p></div>
+      <div class="rate" role="group" aria-label="Ziel erreicht?">${Object.entries(rateLbl).map(([k, [l, e]]) => `<button data-act="rate" data-v="${k}" aria-pressed="${a.rating === k}"><span>${e}</span>${l}</button>`).join('')}</div>
+      <label class="q" for="rf">Wie war's? Was lief gut, was nicht?</label>
+      <textarea id="rf" data-f="reflection" placeholder="z. B. Am Anfang lief es gut, beim zweiten Teil habe ich nur noch gelesen und wenig verstanden …">${esc(a.reflection)}</textarea>
+      <p><b>Was hat dir am meisten geholfen?</b></p>
+      ${chips('helped', a.helped)}
+      <label class="q" for="tk">Was machst du nächstes Mal anders?</label>
+      <textarea id="tk" data-f="takeaway" style="min-height:90px">${esc(a.takeaway)}</textarea>
+      <label class="q" for="hb">Vorher hast du dein Lernen so beschrieben. Würdest du es nach heute anders sagen?</label>
+      <textarea id="hb" data-f="habitNext">${esc(a.habitNext ?? a.habit)}</textarea>`
+      + dock(`<button class="btn" data-act="finish" data-need="rating">Rückblick speichern</button>`);
+  }
+};
+
+const refresh = () => {
+  const o = obj();
+  app.querySelectorAll('[data-need]').forEach(b => { const v = o && o[b.dataset.need]; b.disabled = !(v && String(v).trim()); });
+};
+
+const render = (scroll = true) => {
+  if (S.draft && FLOW.slice(0, 5).includes(view)) { S.draft.step = view; save(); }
+  app.innerHTML = V[view]();
+  refresh();
+  if (scroll) window.scrollTo(0, 0);
+  if (view === 's3') bindDeck();
+};
+
+const go = v => { view = v; render(); };
+
+function bindDeck() {
+  const deck = document.getElementById('deck');
+  const dots = app.querySelectorAll('.dots button');
+  const cur = () => Math.round(deck.scrollLeft / (deck.children[0].offsetWidth + 14));
+  const show = i => { const c = deck.children[Math.max(0, Math.min(STR.length - 1, i))]; deck.scrollTo({ left: c.offsetLeft - (deck.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' }); };
+  deck.addEventListener('scroll', () => { const i = cur(); dots.forEach((d, j) => d.setAttribute('aria-current', i === j)); }, { passive: true });
+  deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); show(cur() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur() - 1); } });
+  bindDeck.show = show; bindDeck.cur = cur;
+}
+
+app.addEventListener('input', e => {
+  const f = e.target.dataset.f; const o = obj();
+  if (!f || !o) return;
+  o[f] = e.target.value; save(); refresh();
+});
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act === 'start') { S.draft = { habit: S.habit || '', topic: '', goal: '', uses: [], strategies: [], notes: '', step: 's1' }; save(); go('s1'); }
+  else if (act === 'resume') go(S.draft.step || 's1');
+  else if (act === 'home') { wipeAsk = false; go('home'); }
+  else if (act === 'to') go(v);
+  else if (act === 'next') go(FLOW[FLOW.indexOf(view) + 1]);
+  else if (act === 'back') go(FLOW[FLOW.indexOf(view) - 1]);
+  else if (act === 'toggle') {
+    const o = obj(); if (!o) return;
+    const arr = o[b.dataset.key] = o[b.dataset.key] || [];
+    const i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1);
+    b.setAttribute('aria-pressed', i < 0); save();
+  }
+  else if (act === 'card') bindDeck.show(bindDeck.cur() + Number(v));
+  else if (act === 'dot') bindDeck.show(Number(v));
+  else if (act === 'plan') {
+    const d = S.draft;
+    S.sessions.push({ id: Date.now().toString(36), created: Date.now(), habit: d.habit, topic: d.topic.trim(), goal: d.goal.trim(), uses: d.uses, strategies: d.strategies, notes: d.notes.trim(), status: 'learning' });
+    S.habit = d.habit.trim(); S.draft = null; save(); go('learn');
+  }
+  else if (act === 'rate') { const a = active(); a.rating = v; save(); app.querySelectorAll('.rate button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)); refresh(); }
+  else if (act === 'finish') {
+    const a = active(); a.status = 'done'; a.finished = Date.now();
+    if (a.habitNext != null && a.habitNext.trim()) S.habit = a.habitNext.trim();
+    save(); go('home'); toast('Rückblick gespeichert');
+  }
+  else if (act === 'copy') {
+    navigator.clipboard.writeText(JSON.stringify(S, null, 2)).then(() => toast('In die Zwischenablage kopiert'), () => toast('Kopieren ist hier nicht möglich'));
+  }
+  else if (act === 'wipe') { wipeAsk = true; render(false); }
+  else if (act === 'wipeNo') { wipeAsk = false; render(false); }
+  else if (act === 'wipeYes') { S = { habit: '', sessions: [], draft: null }; save(); wipeAsk = false; go('home'); toast('Alles gelöscht'); }
+});
+
+if (active()) view = 'home';
+render();
+
+// Offline-Unterstützung (nur über https bzw. localhost)
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+}
+</script>
+</body>
+</html>
